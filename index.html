@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    >
+
+    <title>رحلة النور</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "https://cdn.jsdelivr.net/npm/three@0.182.0/build/three.module.js",
+            "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.182.0/examples/jsm/"
+        }
+    }
+    </script>
+</head>
+
+<body>
+
+    <!-- اللعبة -->
+    <div id="game"></div>
+
+    <!-- واجهة البداية -->
+    <div id="startScreen" class="overlay">
+
+        <div class="startBox">
+
+            <div class="logo">🌟</div>
+
+            <h1>رحلة النور</h1>
+
+            <p>
+                مغامرة تعليمية لاكتشاف معاني أحاديث النبي ﷺ
+            </p>
+
+            <button id="startButton">
+                ابدأ الرحلة
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- واجهة المهمة -->
+    <div id="hud">
+
+        <div class="missionBox">
+
+            <div class="missionTitle">
+                المهمة
+            </div>
+
+            <div id="mission">
+                اذهب إلى المعلم 📖
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- رسالة التفاعل -->
+    <div id="interaction" class="interaction hidden">
+
+        <div class="interactionBox">
+
+            <h2 id="interactionTitle">
+                المعلم
+            </h2>
+
+            <p id="interactionText">
+                أهلاً بك يا بطل!
+            </p>
+
+            <button id="interactionButton">
+                متابعة
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- شاشة الحديث -->
+    <div id="hadithScreen" class="overlay hidden">
+
+        <div class="hadithBox">
+
+            <div class="successIcon">
+                ⭐
+            </div>
+
+            <h1>
+                أحسنت!
+            </h1>
+
+            <div class="hadith">
+
+                «خيركم من تعلم القرآن وعلمه»
+
+            </div>
+
+            <p class="meaning">
+
+                من أفضل الناس من يتعلم القرآن
+                ويحرص على تعليم غيره ما تعلمه.
+
+            </p>
+
+            <button id="continueButton">
+                فهمت الحديث ❤️
+            </button>
+
+        </div>
+
+    </div>
+
+
+    <!-- أزرار الهاتف -->
+    <div id="mobileControls">
+
+        <button data-key="forward">▲</button>
+
+        <div>
+
+            <button data-key="left">◀</button>
+
+            <button data-key="back">▼</button>
+
+            <button data-key="right">▶</button>
+
+        </div>
+
+    </div>
+
+
+    <script type="module" src="script.js"></script>
+
+</body>
+
+</html>
