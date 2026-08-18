@@ -1,0 +1,455 @@
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+
+    width: 100%;
+    height: 100%;
+
+    overflow: hidden;
+
+    font-family:
+        Arial,
+        "Tahoma",
+        sans-serif;
+
+    background: #87ceeb;
+}
+
+#game {
+    position: fixed;
+
+    inset: 0;
+
+    width: 100%;
+    height: 100%;
+}
+
+canvas {
+    display: block;
+}
+
+
+/* =========================
+   الشاشات
+========================= */
+
+.overlay {
+
+    position: fixed;
+
+    inset: 0;
+
+    display: flex;
+
+    align-items: center;
+    justify-content: center;
+
+    z-index: 100;
+
+    background:
+        radial-gradient(
+            circle,
+            rgba(20, 50, 40, 0.25),
+            rgba(0, 0, 0, 0.78)
+        );
+}
+
+
+.hidden {
+    display: none !important;
+}
+
+
+/* =========================
+   شاشة البداية
+========================= */
+
+.startBox {
+
+    width: min(90%, 650px);
+
+    padding: 50px 35px;
+
+    text-align: center;
+
+    border-radius: 30px;
+
+    background:
+        rgba(255, 255, 255, 0.96);
+
+    box-shadow:
+        0 30px 100px
+        rgba(0, 0, 0, 0.45);
+
+    animation:
+        appear 0.8s ease;
+}
+
+
+.logo {
+
+    font-size: 70px;
+
+    margin-bottom: 5px;
+}
+
+
+.startBox h1 {
+
+    margin: 0;
+
+    font-size: clamp(42px, 7vw, 70px);
+
+    color: #176b42;
+}
+
+
+.startBox p {
+
+    margin: 20px 0 35px;
+
+    font-size: clamp(18px, 3vw, 25px);
+
+    line-height: 1.8;
+
+    color: #333;
+}
+
+
+button {
+
+    border: 0;
+
+    cursor: pointer;
+
+    border-radius: 16px;
+
+    padding: 16px 35px;
+
+    font-size: 20px;
+
+    font-weight: bold;
+
+    color: white;
+
+    background:
+        linear-gradient(
+            135deg,
+            #198754,
+            #0b6b3a
+        );
+
+    box-shadow:
+        0 8px 20px
+        rgba(0, 80, 40, 0.3);
+
+    transition:
+        transform 0.15s,
+        box-shadow 0.15s;
+}
+
+
+button:hover {
+
+    transform:
+        translateY(-3px)
+        scale(1.03);
+
+    box-shadow:
+        0 12px 30px
+        rgba(0, 80, 40, 0.4);
+}
+
+
+/* =========================
+   HUD
+========================= */
+
+#hud {
+
+    position: fixed;
+
+    top: 20px;
+
+    left: 20px;
+    right: 20px;
+
+    z-index: 20;
+
+    pointer-events: none;
+}
+
+
+.missionBox {
+
+    width: min(90%, 650px);
+
+    margin: auto;
+
+    padding: 16px 25px;
+
+    border-radius: 18px;
+
+    color: white;
+
+    background:
+        rgba(0, 0, 0, 0.65);
+
+    backdrop-filter:
+        blur(10px);
+
+    text-align: center;
+}
+
+
+.missionTitle {
+
+    color: #ffd95a;
+
+    font-size: 15px;
+
+    margin-bottom: 6px;
+}
+
+
+#mission {
+
+    font-size: 20px;
+
+    font-weight: bold;
+}
+
+
+/* =========================
+   التفاعل
+========================= */
+
+.interaction {
+
+    position: fixed;
+
+    inset: 0;
+
+    z-index: 80;
+
+    display: flex;
+
+    align-items: flex-end;
+
+    justify-content: center;
+
+    padding-bottom: 50px;
+
+    pointer-events: none;
+}
+
+
+.interactionBox {
+
+    width: min(90%, 700px);
+
+    padding: 25px 30px;
+
+    border-radius: 25px;
+
+    background:
+        rgba(255, 255, 255, 0.97);
+
+    box-shadow:
+        0 20px 60px
+        rgba(0,0,0,0.4);
+
+    text-align: center;
+
+    pointer-events: auto;
+}
+
+
+.interactionBox h2 {
+
+    color: #176b42;
+
+    font-size: 30px;
+
+    margin: 0 0 10px;
+}
+
+
+.interactionBox p {
+
+    font-size: 20px;
+
+    line-height: 1.8;
+}
+
+
+/* =========================
+   الحديث
+========================= */
+
+.hadithBox {
+
+    width: min(92%, 800px);
+
+    padding: 45px;
+
+    text-align: center;
+
+    border-radius: 30px;
+
+    background: white;
+
+    box-shadow:
+        0 30px 100px
+        rgba(0,0,0,0.5);
+}
+
+
+.successIcon {
+
+    font-size: 60px;
+}
+
+
+.hadithBox h1 {
+
+    color: #176b42;
+
+    font-size: 45px;
+}
+
+
+.hadith {
+
+    padding: 30px;
+
+    margin: 25px 0;
+
+    border-radius: 20px;
+
+    background: #f5f0df;
+
+    color: #155f3c;
+
+    font-family:
+        "Traditional Arabic",
+        "Amiri",
+        serif;
+
+    font-size: clamp(30px, 5vw, 45px);
+
+    line-height: 2;
+}
+
+
+.meaning {
+
+    font-size: 21px;
+
+    line-height: 2;
+
+    color: #333;
+}
+
+
+/* =========================
+   تحكم الهاتف
+========================= */
+
+#mobileControls {
+
+    position: fixed;
+
+    bottom: 20px;
+    left: 20px;
+
+    z-index: 50;
+
+    display: none;
+
+    text-align: center;
+
+    direction: ltr;
+}
+
+
+#mobileControls button {
+
+    width: 65px;
+    height: 65px;
+
+    margin: 4px;
+
+    padding: 0;
+
+    border-radius: 50%;
+
+    background:
+        rgba(0,0,0,0.55);
+
+    backdrop-filter:
+        blur(5px);
+}
+
+
+/* =========================
+   Animation
+========================= */
+
+@keyframes appear {
+
+    from {
+
+        opacity: 0;
+
+        transform:
+            scale(0.85)
+            translateY(30px);
+
+    }
+
+    to {
+
+        opacity: 1;
+
+        transform:
+            scale(1)
+            translateY(0);
+
+    }
+
+}
+
+
+/* =========================
+   الهاتف
+========================= */
+
+@media (max-width: 800px) {
+
+    #mobileControls {
+        display: block;
+    }
+
+    .missionBox {
+        width: 95%;
+    }
+
+    #mission {
+        font-size: 16px;
+    }
+
+    .startBox {
+        padding: 35px 20px;
+    }
+
+    .hadithBox {
+        padding: 25px 18px;
+    }
+
+}
