@@ -1,87 +1,65 @@
 import * as THREE from "three";
-
-import {
-    GLTFLoader
-} from "three/addons/loaders/GLTFLoader.js";
-
-
-// =====================================================
-// إعداد اللعبة
-// =====================================================
-
-const game = document.getElementById("game");
-
-
-// =====================================================
-// Scene
-// =====================================================
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 const scene = new THREE.Scene();
 
-scene.background =
-    new THREE.Color(0x8ed6ff);
+scene.background = new THREE.Color(0x9bdcff);
+scene.fog = new THREE.Fog(0x9bdcff, 35, 120);
 
 
-// =====================================================
-// Camera
-// =====================================================
+// ================================
+// CAMERA
+// ================================
 
-const camera =
-    new THREE.PerspectiveCamera(
-        60,
-        window.innerWidth /
-        window.innerHeight,
-        0.1,
-        1000
-    );
+const camera = new THREE.PerspectiveCamera(
+    60,
+    window.innerWidth / window.innerHeight,
+    0.1,
+    500
+);
+
+camera.position.set(0, 5, 12);
 
 
-// =====================================================
-// Renderer
-// =====================================================
+// ================================
+// RENDERER
+// ================================
 
-const renderer =
-    new THREE.WebGLRenderer({
-        antialias: true,
-        powerPreference: "high-performance"
-    });
-
+const renderer = new THREE.WebGLRenderer({
+    antialias: true
+});
 
 renderer.setSize(
     window.innerWidth,
     window.innerHeight
 );
 
-
 renderer.setPixelRatio(
-    Math.min(
-        window.devicePixelRatio,
-        2
-    )
+    Math.min(window.devicePixelRatio, 2)
 );
-
 
 renderer.shadowMap.enabled = true;
 
 renderer.shadowMap.type =
     THREE.PCFSoftShadowMap;
 
+document
+    .getElementById("game")
+    .appendChild(renderer.domElement);
 
-game.appendChild(renderer.domElement);
 
+// ================================
+// LIGHT
+// ================================
 
-// =====================================================
-// إضاءة
-// =====================================================
-
-const hemisphere =
+const hemiLight =
     new THREE.HemisphereLight(
-        0xbfe8ff,
-        0x52733f,
-        2.2
+        0xffffff,
+        0x507a3b,
+        2
     );
 
-scene.add(hemisphere);
+scene.add(hemiLight);
 
 
 const sun =
@@ -90,159 +68,112 @@ const sun =
         3
     );
 
-
 sun.position.set(
-    20,
-    35,
-    15
+    30,
+    40,
+    20
 );
 
-
 sun.castShadow = true;
-
 
 sun.shadow.mapSize.width = 2048;
 sun.shadow.mapSize.height = 2048;
 
-
-sun.shadow.camera.left = -50;
-sun.shadow.camera.right = 50;
-sun.shadow.camera.top = 50;
-sun.shadow.camera.bottom = -50;
-
-
 scene.add(sun);
 
 
-// =====================================================
-// الأرض
-// =====================================================
-
-const groundGeometry =
-    new THREE.PlaneGeometry(
-        150,
-        150
-    );
-
-
-const groundMaterial =
-    new THREE.MeshStandardMaterial({
-        color: 0x69a84f,
-        roughness: 1
-    });
-
+// ================================
+// GROUND
+// ================================
 
 const ground =
     new THREE.Mesh(
-        groundGeometry,
-        groundMaterial
+        new THREE.PlaneGeometry(
+            150,
+            150
+        ),
+        new THREE.MeshStandardMaterial({
+            color: 0x62a64b,
+            roughness: 1
+        })
     );
-
 
 ground.rotation.x =
     -Math.PI / 2;
 
-
 ground.receiveShadow = true;
-
 
 scene.add(ground);
 
 
-// =====================================================
-// الطريق
-// =====================================================
-
-const roadGeometry =
-    new THREE.PlaneGeometry(
-        12,
-        100
-    );
-
-
-const roadMaterial =
-    new THREE.MeshStandardMaterial({
-        color: 0x555b60,
-        roughness: 0.9
-    });
-
+// ================================
+// ROAD
+// ================================
 
 const road =
     new THREE.Mesh(
-        roadGeometry,
-        roadMaterial
+        new THREE.PlaneGeometry(
+            12,
+            120
+        ),
+        new THREE.MeshStandardMaterial({
+            color: 0x555b60,
+            roughness: 0.9
+        })
     );
-
 
 road.rotation.x =
     -Math.PI / 2;
 
-
 road.position.y =
-    0.015;
-
+    0.02;
 
 scene.add(road);
 
 
-// =====================================================
-// أرصفة
-// =====================================================
+// ================================
+// SIDEWALKS
+// ================================
 
-function createSidewalk(x) {
+function sidewalk(x) {
 
-    const geometry =
-        new THREE.BoxGeometry(
-            2,
-            0.25,
-            100
-        );
-
-
-    const material =
-        new THREE.MeshStandardMaterial({
-            color: 0xbab7ad
-        });
-
-
-    const sidewalk =
+    const mesh =
         new THREE.Mesh(
-            geometry,
-            material
+            new THREE.BoxGeometry(
+                2,
+                0.25,
+                120
+            ),
+            new THREE.MeshStandardMaterial({
+                color: 0xbab7ad
+            })
         );
 
-
-    sidewalk.position.set(
+    mesh.position.set(
         x,
         0.12,
         0
     );
 
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
 
-    sidewalk.receiveShadow = true;
-
-    sidewalk.castShadow = true;
-
-
-    scene.add(sidewalk);
+    scene.add(mesh);
 }
 
+sidewalk(-7);
+sidewalk(7);
 
-createSidewalk(-7);
-createSidewalk(7);
 
-
-// =====================================================
-// الأشجار
-// =====================================================
+// ================================
+// TREES
+// ================================
 
 function createTree(x, z) {
 
     const tree =
         new THREE.Group();
 
-
-    // الجذع
 
     const trunk =
         new THREE.Mesh(
@@ -252,43 +183,35 @@ function createTree(x, z) {
                 3,
                 12
             ),
-
             new THREE.MeshStandardMaterial({
                 color: 0x70452a
             })
         );
 
-
     trunk.position.y = 1.5;
 
     trunk.castShadow = true;
 
-
     tree.add(trunk);
 
 
-    // التاج
-
-    const leaves =
+    const crown =
         new THREE.Mesh(
             new THREE.SphereGeometry(
                 1.8,
-                16,
-                16
+                20,
+                20
             ),
-
             new THREE.MeshStandardMaterial({
-                color: 0x237a3b
+                color: 0x23803c
             })
         );
 
+    crown.position.y = 4;
 
-    leaves.position.y = 3.7;
+    crown.castShadow = true;
 
-    leaves.castShadow = true;
-
-
-    tree.add(leaves);
+    tree.add(crown);
 
 
     tree.position.set(
@@ -297,147 +220,58 @@ function createTree(x, z) {
         z
     );
 
-
     scene.add(tree);
 }
 
 
 for (
-    let z = -45;
-    z <= 45;
+    let z = -50;
+    z <= 50;
     z += 10
 ) {
 
     createTree(-13, z);
 
     createTree(13, z + 4);
-
 }
 
 
-// =====================================================
-// مبنى المعلم
-// =====================================================
-
-function createTeacherBuilding() {
-
-    const building =
-        new THREE.Group();
-
-
-    const body =
-        new THREE.Mesh(
-            new THREE.BoxGeometry(
-                12,
-                5,
-                7
-            ),
-
-            new THREE.MeshStandardMaterial({
-                color: 0xe8d8bd
-            })
-        );
-
-
-    body.position.y = 2.5;
-
-    body.castShadow = true;
-
-    body.receiveShadow = true;
-
-
-    building.add(body);
-
-
-    const roof =
-        new THREE.Mesh(
-            new THREE.ConeGeometry(
-                8.5,
-                3,
-                4
-            ),
-
-            new THREE.MeshStandardMaterial({
-                color: 0x8c4b35
-            })
-        );
-
-
-    roof.position.y = 6.5;
-
-    roof.rotation.y =
-        Math.PI / 4;
-
-
-    roof.castShadow = true;
-
-
-    building.add(roof);
-
-
-    building.position.set(
-        0,
-        0,
-        -42
-    );
-
-
-    scene.add(building);
-}
-
-
-createTeacherBuilding();
-
-
-// =====================================================
-// اللاعب
-// =====================================================
+// ================================
+// PLAYER
+// ================================
 
 let player = null;
 
 let mixer = null;
 
-let animations = {};
+let actions = [];
 
-let currentAnimation = null;
-
-
-// =====================================================
-// تحميل الشخصية
-// =====================================================
+let activeAction = null;
 
 const loader =
     new GLTFLoader();
 
 
-/*
-    مهم:
-
-    سنضع ملف الشخصية لاحقًا هنا:
-
-    assets/character.glb
-
-    ويجب أن يكون GLB فيه:
-    Idle
-    Walk
-    Run
-*/
-
 loader.load(
-
     "assets/character.glb",
 
-    function (gltf) {
+    (gltf) => {
+
+        console.log(
+            "Character loaded!"
+        );
+
+        console.log(
+            "Animations:",
+            gltf.animations.map(
+                animation =>
+                    animation.name
+            )
+        );
+
 
         player =
             gltf.scene;
-
-
-        player.scale.set(
-            1,
-            1,
-            1
-        );
 
 
         player.position.set(
@@ -447,8 +281,15 @@ loader.load(
         );
 
 
+        player.scale.set(
+            1,
+            1,
+            1
+        );
+
+
         player.traverse(
-            function (object) {
+            object => {
 
                 if (
                     object.isMesh
@@ -469,7 +310,9 @@ loader.load(
         scene.add(player);
 
 
-        // Animation Mixer
+        // ==========================
+        // ANIMATION SYSTEM
+        // ==========================
 
         mixer =
             new THREE.AnimationMixer(
@@ -478,147 +321,154 @@ loader.load(
 
 
         gltf.animations.forEach(
-            function (clip) {
+            clip => {
 
-                animations[
-                    clip.name
-                ] =
+                const action =
                     mixer.clipAction(
                         clip
                     );
+
+                actions.push({
+                    name: clip.name,
+                    action
+                });
 
             }
         );
 
 
-        console.log(
-            "Animations:",
-            Object.keys(
-                animations
-            )
-        );
-
-
         playAnimation(
-            "Idle"
+            findAnimation([
+                "idle",
+                "standing",
+                "breathing"
+            ])
         );
 
     },
 
-    undefined,
+    (progress) => {
 
-    function (error) {
+        if (
+            progress.total
+        ) {
+
+            const percent =
+                (
+                    progress.loaded /
+                    progress.total
+                ) * 100;
+
+            console.log(
+                `Character: ${percent.toFixed(0)}%`
+            );
+
+        }
+
+    },
+
+    (error) => {
 
         console.error(
-            "تعذر تحميل الشخصية:",
+            "Character loading failed:",
             error
         );
 
-    }
+        showMessage(
+            "⚠️ الشخصية غير موجودة. أضف assets/character.glb"
+        );
 
+    }
 );
 
 
-// =====================================================
-// تشغيل الأنيميشن
-// =====================================================
+// ================================
+// FIND ANIMATION
+// ================================
 
-function findAnimation(name) {
+function findAnimation(names) {
 
-    const names =
-        Object.keys(
-            animations
-        );
+    if (
+        actions.length === 0
+    ) {
 
+        return null;
 
-    const exact =
-        names.find(
-            n =>
-                n.toLowerCase()
-                ===
-                name.toLowerCase()
-        );
+    }
 
 
-    if (exact)
-        return animations[exact];
+    for (
+        const wanted of names
+    ) {
+
+        const found =
+            actions.find(
+                item =>
+                    item.name
+                    .toLowerCase()
+                    .includes(
+                        wanted
+                    )
+            );
 
 
-    const partial =
-        names.find(
-            n =>
-                n.toLowerCase()
-                .includes(
-                    name.toLowerCase()
-                )
-        );
+        if (found) {
+
+            return found.action;
+
+        }
+
+    }
 
 
-    return partial
-        ? animations[partial]
-        : null;
+    return actions[0].action;
 }
 
 
-function playAnimation(name) {
+// ================================
+// PLAY ANIMATION
+// ================================
 
-    if (!mixer)
-        return;
+function playAnimation(
+    newAction
+) {
 
-
-    const action =
-        findAnimation(name);
-
-
-    if (!action) {
-
-        console.warn(
-            "Animation not found:",
-            name
-        );
+    if (
+        !newAction ||
+        newAction === activeAction
+    ) {
 
         return;
+
     }
+
+
+    newAction
+        .reset()
+        .fadeIn(0.2)
+        .play();
 
 
     if (
-        currentAnimation === action
-    )
-        return;
+        activeAction
+    ) {
 
-
-    if (currentAnimation) {
-
-        action
-            .reset()
-            .fadeIn(0.2);
-
-        currentAnimation
+        activeAction
             .fadeOut(0.2);
-
-    } else {
-
-        action
-            .reset()
-            .play();
 
     }
 
 
-    action.play();
-
-
-    currentAnimation =
-        action;
+    activeAction =
+        newAction;
 }
 
 
-// =====================================================
-// حركة اللاعب
-// =====================================================
+// ================================
+// CONTROLS
+// ================================
 
 const keys = {};
-
 
 window.addEventListener(
     "keydown",
@@ -644,121 +494,18 @@ window.addEventListener(
 );
 
 
-const mobileKeys = {
-
-    forward: false,
-    back: false,
-    left: false,
-    right: false
-
-};
-
-
-document
-    .querySelectorAll(
-        "#mobileControls button"
-    )
-    .forEach(
-        button => {
-
-            const key =
-                button.dataset.key;
-
-
-            button.addEventListener(
-                "pointerdown",
-                () => {
-
-                    mobileKeys[key] =
-                        true;
-
-                }
-            );
-
-
-            button.addEventListener(
-                "pointerup",
-                () => {
-
-                    mobileKeys[key] =
-                        false;
-
-                }
-            );
-
-
-            button.addEventListener(
-                "pointerleave",
-                () => {
-
-                    mobileKeys[key] =
-                        false;
-
-                }
-            );
-
-        }
-    );
-
-
-// =====================================================
-// متغيرات اللعبة
-// =====================================================
+// ================================
+// GAME STATE
+// ================================
 
 let gameStarted = false;
 
-let teacherReached = false;
+let teacherFound = false;
 
 
-// =====================================================
-// واجهة اللعبة
-// =====================================================
-
-const startScreen =
-    document.getElementById(
-        "startScreen"
-    );
-
-
-const hadithScreen =
-    document.getElementById(
-        "hadithScreen"
-    );
-
-
-const interaction =
-    document.getElementById(
-        "interaction"
-    );
-
-
-const mission =
-    document.getElementById(
-        "mission"
-    );
-
-
-const interactionTitle =
-    document.getElementById(
-        "interactionTitle"
-    );
-
-
-const interactionText =
-    document.getElementById(
-        "interactionText"
-    );
-
-
-const interactionButton =
-    document.getElementById(
-        "interactionButton"
-    );
-
-
-// =====================================================
-// بدء اللعبة
-// =====================================================
+// ================================
+// START
+// ================================
 
 document
     .getElementById(
@@ -770,70 +517,20 @@ document
 
             gameStarted = true;
 
-            startScreen.classList.add(
-                "hidden"
-            );
+            document
+                .getElementById(
+                    "startScreen"
+                )
+                .classList
+                .add("hidden");
 
         }
     );
 
 
-// =====================================================
-// التفاعل مع المعلم
-// =====================================================
-
-function showTeacherDialog() {
-
-    interaction.classList.remove(
-        "hidden"
-    );
-
-
-    interactionTitle.textContent =
-        "👨‍🏫 المعلم";
-
-
-    interactionText.textContent =
-        "السلام عليكم يا بطل! هل أنت مستعد لتتعلم شيئًا جديدًا من القرآن؟";
-
-
-    interactionButton.textContent =
-        "نعم، أنا مستعد ⭐";
-
-}
-
-
-interactionButton.addEventListener(
-    "click",
-    () => {
-
-        interaction.classList.add(
-            "hidden"
-        );
-
-
-        mission.textContent =
-            "أحسنت! لقد بدأت رحلة التعلم. ابقَ قريبًا من المعلم 📖";
-
-
-        setTimeout(
-            () => {
-
-                hadithScreen.classList.remove(
-                    "hidden"
-                );
-
-            },
-            2500
-        );
-
-    }
-);
-
-
-// =====================================================
-// تحديث الحركة
-// =====================================================
+// ================================
+// UPDATE
+// ================================
 
 const clock =
     new THREE.Clock();
@@ -871,44 +568,40 @@ function update() {
 
     if (
         keys["w"] ||
-        keys["arrowup"] ||
-        mobileKeys.forward
+        keys["arrowup"]
     ) {
 
-        forward += 1;
+        forward = 1;
 
     }
 
 
     if (
         keys["s"] ||
-        keys["arrowdown"] ||
-        mobileKeys.back
+        keys["arrowdown"]
     ) {
 
-        forward -= 1;
+        forward = -1;
 
     }
 
 
     if (
         keys["a"] ||
-        keys["arrowleft"] ||
-        mobileKeys.left
+        keys["arrowleft"]
     ) {
 
-        sideways += 1;
+        sideways = 1;
 
     }
 
 
     if (
         keys["d"] ||
-        keys["arrowright"] ||
-        mobileKeys.right
+        keys["arrowright"]
     ) {
 
-        sideways -= 1;
+        sideways = -1;
 
     }
 
@@ -920,19 +613,6 @@ function update() {
 
     if (moving) {
 
-        playAnimation(
-            keys["shift"]
-                ? "Run"
-                : "Walk"
-        );
-
-
-        const speed =
-            keys["shift"]
-                ? 7
-                : 3.5;
-
-
         const direction =
             new THREE.Vector3(
                 sideways,
@@ -942,6 +622,12 @@ function update() {
 
 
         direction.normalize();
+
+
+        const speed =
+            keys["shift"]
+                ? 7
+                : 3.5;
 
 
         player.position.addScaledVector(
@@ -964,16 +650,27 @@ function update() {
                 0.15
             );
 
+
+        playAnimation(
+            findAnimation([
+                "walk",
+                "walking",
+                "run"
+            ])
+        );
+
     } else {
 
         playAnimation(
-            "Idle"
+            findAnimation([
+                "idle",
+                "standing",
+                "breathing"
+            ])
         );
 
     }
 
-
-    // حدود العالم
 
     player.position.x =
         THREE.MathUtils.clamp(
@@ -986,83 +683,141 @@ function update() {
     player.position.z =
         THREE.MathUtils.clamp(
             player.position.z,
-            -48,
+            -50,
             30
         );
 
 
-    // الوصول للمعلم
+    // ==========================
+    // TEACHER AREA
+    // ==========================
 
     const distance =
         player.position.distanceTo(
             new THREE.Vector3(
                 0,
                 0,
-                -35
+                -40
             )
         );
 
 
     if (
         distance < 7 &&
-        !teacherReached
+        !teacherFound
     ) {
 
-        teacherReached = true;
+        teacherFound = true;
 
-        mission.textContent =
-            "وصلت إلى المعلم! ⭐";
-
-
-        showTeacherDialog();
+        document
+            .getElementById(
+                "mission"
+            )
+            .textContent =
+            "⭐ وصلت إلى المعلم!";
 
     }
 
 }
 
 
-// =====================================================
-// الكاميرا
-// =====================================================
+// ================================
+// CAMERA
+// ================================
 
 function updateCamera() {
 
-    if (!player)
+    if (!player) {
+
         return;
 
+    }
 
-    const desiredPosition =
+
+    const target =
         new THREE.Vector3(
             player.position.x,
-            player.position.y + 5.5,
+            player.position.y + 5,
             player.position.z + 9
         );
 
 
     camera.position.lerp(
-        desiredPosition,
+        target,
         0.08
     );
 
 
-    const lookTarget =
-        new THREE.Vector3(
-            player.position.x,
-            player.position.y + 1.4,
-            player.position.z
-        );
-
-
     camera.lookAt(
-        lookTarget
+        player.position.x,
+        player.position.y + 1.5,
+        player.position.z
     );
 
 }
 
 
-// =====================================================
-// الحلقة الرئيسية
-// =====================================================
+// ================================
+// MESSAGE
+// ================================
+
+function showMessage(
+    text
+) {
+
+    const element =
+        document.createElement(
+            "div"
+        );
+
+
+    element.style.position =
+        "fixed";
+
+    element.style.left =
+        "50%";
+
+    element.style.top =
+        "50%";
+
+    element.style.transform =
+        "translate(-50%, -50%)";
+
+    element.style.zIndex =
+        "999";
+
+    element.style.background =
+        "rgba(0,0,0,.85)";
+
+    element.style.color =
+        "white";
+
+    element.style.padding =
+        "25px 35px";
+
+    element.style.borderRadius =
+        "20px";
+
+    element.style.fontSize =
+        "22px";
+
+    element.style.textAlign =
+        "center";
+
+    element.textContent =
+        text;
+
+
+    document.body.appendChild(
+        element
+    );
+
+}
+
+
+// ================================
+// LOOP
+// ================================
 
 function animate() {
 
@@ -1084,19 +839,12 @@ function animate() {
 }
 
 
-camera.position.set(
-    0,
-    5,
-    34
-);
-
-
 animate();
 
 
-// =====================================================
-// تغيير الحجم
-// =====================================================
+// ================================
+// RESIZE
+// ================================
 
 window.addEventListener(
     "resize",
